@@ -45,7 +45,8 @@ RSpec.describe 'API key deny matrix', type: :model do
       VehiclePolicy => [svc_vehicle, user_vehicle, Vehicle.new(user: svc)],
       ReservationPolicy => [reservation_for(svc, svc_vehicle), reservation_for(regular_user, user_vehicle)],
       InvoicePolicy => [Invoice.new(user: regular_user)],
-      BillingPeriodPolicy => [BillingPeriod.new]
+      BillingPeriodPolicy => [BillingPeriod.new],
+      ApiKeyPolicy => [ApiKey.new]
     }
   end
 
@@ -88,7 +89,7 @@ RSpec.describe 'API key deny matrix', type: :model do
 
   it 'scopes every model to nothing for a key, except users with users:read' do
     records # persist rows
-    [ParkingSpot, Vehicle, Reservation, Invoice, BillingPeriod].each do |model|
+    [ParkingSpot, Vehicle, Reservation, Invoice, BillingPeriod, ApiKey].each do |model|
       expect(Pundit.policy_scope!(full_ctx, model).to_a).to be_empty, "#{model} scope leaked to a key"
     end
     expect(Pundit.policy_scope!(empty_ctx, User).to_a).to be_empty

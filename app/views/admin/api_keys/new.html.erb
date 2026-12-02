@@ -1,0 +1,46 @@
+<% content_for :title, 'New API key' %>
+
+<section class="spectrum-CSSComponent-description">
+  <h2 class="spectrum-Heading spectrum-Heading--sizeM">New API key</h2>
+  <hr class="spectrum-Divider spectrum-Divider--large" style="margin-bottom: 1.5rem;">
+
+  <div class="spectrum-Body spectrum-Body--sizeM">
+    <% if @error %>
+      <div class="spectrum-HelpText spectrum-HelpText--negative" style="margin-bottom: 1rem;"><%= @error %></div>
+    <% end %>
+
+    <%= form_with url: admin_api_keys_path, scope: :api_key, method: :post, class: 'spectrum-Form' do |f| %>
+      <div class="spectrum-Form-item">
+        <%= f.label :name, 'Name *', class: 'spectrum-FieldLabel spectrum-FieldLabel--sizeM' %>
+        <div class="spectrum-Textfield spectrum-Textfield--sizeM">
+          <%= f.text_field :name, value: @form[:name], required: true, class: 'spectrum-Textfield-input' %>
+        </div>
+      </div>
+
+      <div class="spectrum-Form-item">
+        <span class="spectrum-FieldLabel spectrum-FieldLabel--sizeM">Scopes</span>
+        <% ApiKey::SCOPES.each do |scope| %>
+          <label style="display: block;">
+            <%= check_box_tag 'api_key[scopes][]', scope, @form[:scopes].include?(scope), id: "scope_#{scope.parameterize}" %>
+            <%= scope %>
+          </label>
+        <% end %>
+      </div>
+
+      <div class="spectrum-Form-item">
+        <%= f.label :expires_in_days, 'Expires in', class: 'spectrum-FieldLabel spectrum-FieldLabel--sizeM' %>
+        <div class="spectrum-Textfield spectrum-Textfield--sizeM">
+          <%= f.select :expires_in_days,
+                       Admin::ApiKeysController::EXPIRY_DAYS.map { |d| ["#{d} days", d] },
+                       { selected: @form[:expires_in_days] }, class: 'spectrum-Textfield-input' %>
+        </div>
+      </div>
+
+      <div class="spectrum-ButtonGroup">
+        <%= f.submit 'Create key', class: 'spectrum-Button spectrum-Button--fill spectrum-Button--accent spectrum-Button--sizeM' %>
+        <%= link_to 'Cancel', admin_api_keys_path,
+            class: 'spectrum-Button spectrum-Button--fill spectrum-Button--secondary spectrum-Button--sizeM' %>
+      </div>
+    <% end %>
+  </div>
+</section>
