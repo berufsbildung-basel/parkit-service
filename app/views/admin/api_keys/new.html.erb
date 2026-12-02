@@ -9,7 +9,8 @@
       <div class="spectrum-HelpText spectrum-HelpText--negative" style="margin-bottom: 1rem;"><%= @error %></div>
     <% end %>
 
-    <%= form_with url: admin_api_keys_path, scope: :api_key, method: :post, class: 'spectrum-Form' do |f| %>
+    <%= form_with url: admin_api_keys_path, scope: :api_key, method: :post, class: 'spectrum-Form',
+                  data: { turbo: false } do |f| %>
       <div class="spectrum-Form-item">
         <%= f.label :name, 'Name *', class: 'spectrum-FieldLabel spectrum-FieldLabel--sizeM' %>
         <div class="spectrum-Textfield spectrum-Textfield--sizeM">

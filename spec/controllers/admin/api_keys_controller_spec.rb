@@ -49,6 +49,13 @@ RSpec.describe 'Admin::ApiKeys', type: :request do
   describe 'as admin' do
     before { sign_in admin }
 
+    it 'renders the new form with Turbo disabled, so the one-time token page is shown' do
+      get new_admin_api_key_path
+
+      expect(response).to have_http_status(200)
+      expect(response.body).to match(/<form[^>]*data-turbo="false"/)
+    end
+
     it 'creates a service user and key and shows the token once' do
       post admin_api_keys_path, params: create_params
 

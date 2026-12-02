@@ -165,4 +165,22 @@ RSpec.describe 'API key authentication', type: :request do
 
     expect(response).to have_http_status(200)
   end
+
+  describe 'cashctrl_person_id filter edge cases' do
+    it 'returns no users for a blank value' do
+      get api_v1_users_url, params: { cashctrl_person_id: '' }, headers: auth
+
+      expect(response).to have_http_status(200)
+      expect(response.body).not_to include(regular_user.id)
+    end
+
+    it 'returns no users for a non-integer value' do
+      regular_user.update!(cashctrl_person_id: 12)
+
+      get api_v1_users_url, params: { cashctrl_person_id: '12abc' }, headers: auth
+
+      expect(response).to have_http_status(200)
+      expect(response.body).not_to include(regular_user.id)
+    end
+  end
 end

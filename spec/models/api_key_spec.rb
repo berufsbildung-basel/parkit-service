@@ -127,4 +127,13 @@ RSpec.describe ApiKey, type: :model do
       expect(service_user.can_manage_reservations?).to eq(false)
     end
   end
+
+  describe 'role guard' do
+    it 'rejects a key whose user is no longer a service user' do
+      _key, token = issue
+      service_user.update!(role: :admin)
+
+      expect(described_class.authenticate(token)).to be_nil
+    end
+  end
 end

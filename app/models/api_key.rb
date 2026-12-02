@@ -29,7 +29,9 @@ class ApiKey < ApplicationRecord
     return nil if token.blank?
 
     key = active.includes(:user).find_by(token_digest: digest(token))
-    return nil if key.nil? || key.user.disabled?
+    # A key only ever acts as a service user: if someone changes the user's
+    # role, the key stops working instead of inheriting that role's rights.
+    return nil if key.nil? || key.user.disabled? || !key.user.service?
 
     key
   end

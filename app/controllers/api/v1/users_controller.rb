@@ -50,7 +50,11 @@ module Api
 
       def index
         @users = policy_scope(User)
-        @users = @users.where(cashctrl_person_id: params[:cashctrl_person_id]) if params[:cashctrl_person_id].present?
+        if params.key?(:cashctrl_person_id)
+          # Strict: a blank or non-integer id matches nobody, never everybody.
+          person_id = params[:cashctrl_person_id].to_s
+          @users = person_id.match?(/\A\d+\z/) ? @users.where(cashctrl_person_id: person_id.to_i) : @users.none
+        end
         @users = @users.page(page_params[:page]).per(page_params[:page_size])
       end
 
