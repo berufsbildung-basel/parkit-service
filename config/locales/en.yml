@@ -125,6 +125,9 @@ en:
     authentication_required:
       code: 40111
       title: "Authentication required"
+    not_authorized:
+      code: 40312
+      title: "Not authorized"
   activerecord:
     errors:
       models:

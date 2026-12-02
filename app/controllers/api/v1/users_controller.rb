@@ -15,7 +15,7 @@ module Api
 
       def change_role
         @user = User.find(params[:user_id])
-        authorize @user, :update?
+        authorize @user, :manage?
 
         @user.update!(change_role_params)
 
@@ -36,14 +36,14 @@ module Api
 
       def disable
         @user = User.find(params[:user_id])
-        authorize @user, :update?
+        authorize @user, :manage?
         @user.disabled = true
         @user.save!
       end
 
       def enable
         @user = User.find(params[:user_id])
-        authorize @user, :update?
+        authorize @user, :manage?
         @user.disabled = false
         @user.save!
       end

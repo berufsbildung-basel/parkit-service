@@ -84,4 +84,22 @@ RSpec.describe UserPolicy, type: :model do
       expect(described_class::Scope.new(regular_user, User).resolve).to be_empty
     end
   end
+
+  describe '#manage? (change_role, disable, enable)' do
+    it 'permits admin on another user' do
+      expect(described_class.new(admin, other_user).manage?).to eql(true)
+    end
+
+    it 'forbids facilities on another user' do
+      expect(described_class.new(facilities_user, other_user).manage?).to eql(false)
+    end
+
+    it 'forbids a regular user on themselves' do
+      expect(described_class.new(regular_user, regular_user).manage?).to eql(false)
+    end
+
+    it 'forbids a regular user on another user' do
+      expect(described_class.new(regular_user, other_user).manage?).to eql(false)
+    end
+  end
 end

@@ -129,6 +129,49 @@ RSpec.describe 'Users', type: :request do
     end
   end
 
+  describe 'as a regular user' do
+    let!(:other_user) do
+      User.create!(
+        username: Faker::Internet.username,
+        email: Faker::Internet.email,
+        first_name: Faker::Name.first_name,
+        last_name: Faker::Name.last_name
+      )
+    end
+
+    before { login(user) }
+
+    def errors
+      JSON.parse(response.body).deep_symbolize_keys[:errors]
+    end
+
+    it 'cannot change their own role to admin' do
+      put api_v1_user_change_role_url(user.id), params: { role: 'admin' }
+
+      expect(response).to have_http_status(403)
+      expect(response.content_type).to start_with('application/json')
+      expect(errors[0][:title]).to eq('Not authorized')
+      expect(errors[0][:status]).to eq(403)
+      expect(user.reload.role).to eq('user')
+    end
+
+    it 'cannot disable another user' do
+      put api_v1_user_disable_url(other_user.id)
+
+      expect(response).to have_http_status(403)
+      expect(other_user.reload.disabled?).to eq(false)
+    end
+
+    it 'cannot re-enable themselves' do
+      user.update!(disabled: true)
+
+      put api_v1_user_enable_url(user.id)
+
+      expect(response).to have_http_status(403)
+      expect(user.reload.disabled?).to eq(true)
+    end
+  end
+
   describe 'GET /users' do
     it 'renders a successful response' do
       get api_v1_users_url
