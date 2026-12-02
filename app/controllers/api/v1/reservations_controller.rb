@@ -46,8 +46,10 @@ module Api
       def update
         @reservation = Reservation.find(params[:id])
         authorize @reservation
+        @reservation.assign_attributes(reservation_params)
+        authorize @reservation # again, against the new owner
 
-        return render_validation_errors(@reservation) unless @reservation.update(reservation_params)
+        return render_validation_errors(@reservation) unless @reservation.save
 
         render @reservation
       end

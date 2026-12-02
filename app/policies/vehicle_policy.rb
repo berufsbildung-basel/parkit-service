@@ -29,8 +29,9 @@ class VehiclePolicy < ApplicationPolicy
     edit?
   end
 
+  # The new owner must be the user themselves unless they manage reservations.
   def create?
-    true
+    user.can_manage_reservations? or user.id == record.user_id
   end
 
   def show?
