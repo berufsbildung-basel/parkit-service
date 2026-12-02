@@ -112,6 +112,30 @@ RSpec.describe 'API key authentication', type: :request do
     expect(regular_user.reload.disabled?).to eq(false)
   end
 
+  it 'accepts the bearer scheme in any case' do
+    get api_v1_users_url, headers: { 'Authorization' => "bearer #{token}" }
+
+    expect(response).to have_http_status(200)
+  end
+
+  it 'rejects a key whose user was promoted out of the service role' do
+    token
+    svc.update!(role: :admin)
+    get api_v1_users_url, headers: auth
+
+    expect_401
+  end
+
+  describe 'service users and sessions' do
+    it 'cannot sign in with a password' do
+      svc.update!(password: 'service-pass-123')
+      post user_session_path, params: { user: { email: svc.email, password: 'service-pass-123' } }
+
+      get api_v1_user_url(svc.id)
+      expect(response).to have_http_status(401)
+    end
+  end
+
   describe 'rejects with 401' do
     it 'an unknown key' do
       get api_v1_users_url, headers: auth('pk_svc_unknown')

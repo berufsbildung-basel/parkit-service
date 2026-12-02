@@ -1,4 +1,7 @@
 <% content_for :title, 'API key created' %>
+<% content_for :head do %>
+  <meta name="turbo-cache-control" content="no-cache">
+<% end %>
 
 <section class="spectrum-CSSComponent-description">
   <h2 class="spectrum-Heading spectrum-Heading--sizeM">API key created: <%= @api_key.name %></h2>

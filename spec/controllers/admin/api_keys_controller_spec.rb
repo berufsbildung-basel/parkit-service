@@ -64,6 +64,7 @@ RSpec.describe 'Admin::ApiKeys', type: :request do
       expect(token).to be_present
       expect(response.body).to include('will not be shown again')
       expect(response.headers['Cache-Control']).to include('no-store')
+      expect(response.body).to include('<meta name="turbo-cache-control" content="no-cache">')
 
       key = ApiKey.sole
       expect(ApiKey.authenticate(token)).to eq(key)

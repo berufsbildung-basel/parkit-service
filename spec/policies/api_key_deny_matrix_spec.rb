@@ -96,6 +96,17 @@ RSpec.describe 'API key deny matrix', type: :model do
     expect(Pundit.policy_scope!(full_ctx, User).to_a).to include(admin, regular_user, svc)
   end
 
+  it 'refuses any policy for a key whose user is not a service user' do
+    key = full_key
+    svc.update!(role: :admin)
+    ctx = AuthContext.new(user: svc, api_key: key)
+
+    records.each do |policy_class, recs|
+      expect { policy_class.new(ctx, recs.first) }.to raise_error(Pundit::NotAuthorizedError), policy_class.name
+      expect { policy_class::Scope.new(ctx, recs.first.class) }.to raise_error(Pundit::NotAuthorizedError)
+    end
+  end
+
   it 'keeps bare User actors working (sessions, existing specs)' do
     own = reservation_for(regular_user, user_vehicle)
 

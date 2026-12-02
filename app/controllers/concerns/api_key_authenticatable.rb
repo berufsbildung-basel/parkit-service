@@ -32,7 +32,7 @@ module ApiKeyAuthenticatable
     return if header.blank?
 
     scheme, token = header.split(' ', 2)
-    @current_api_key = ApiKey.authenticate(token&.strip) if scheme == 'Bearer'
+    @current_api_key = ApiKey.authenticate(token&.strip) if scheme&.casecmp?('Bearer')
     return reject_api_key unless @current_api_key
 
     @current_api_key.touch_usage!(request.remote_ip)

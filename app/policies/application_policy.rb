@@ -17,6 +17,9 @@ class ApplicationPolicy
       if actor.is_a?(AuthContext)
         @user = actor.user
         @api_key = actor.api_key
+        # Policies still run role checks like user.admin?; a key must never
+        # reach them with a non-service user behind it.
+        raise Pundit::NotAuthorizedError, 'API key user is not a service user' if @api_key && !@user&.service?
       else
         @user = actor
         @api_key = nil
