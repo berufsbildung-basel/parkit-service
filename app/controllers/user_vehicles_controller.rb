@@ -4,7 +4,7 @@
 class UserVehiclesController < AuthorizableController
   def create
     @user = User.find(params[:user_id])
-    @vehicle = @user.vehicles.create(vehicle_params)
+    @vehicle = @user.vehicles.new(vehicle_params)
     authorize @vehicle
 
     if @vehicle.save

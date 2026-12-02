@@ -13,7 +13,8 @@ class UserPolicy < ApplicationPolicy
     end
   end
 
-  # Editing/creating users (role, disabled, billing type) stays admin-only.
+  # Admin or the user themselves. Role, disabled and billing type are only
+  # writable by admins: the controllers filter them out of non-admin params.
   def edit?
     user.admin? or user.id == record.id
   end
@@ -24,6 +25,11 @@ class UserPolicy < ApplicationPolicy
 
   def create?
     edit?
+  end
+
+  # Changing role and enabling/disabling a user is admin-only.
+  def manage?
+    user.admin?
   end
 
   def show?

@@ -6,17 +6,30 @@ module Api
 
     include Pundit::Authorization
 
-    before_action :require_authentication, except: %i[today check_availability]
+    before_action :require_authentication
 
     after_action :verify_authorized, except: :index
     after_action :verify_policy_scoped, only: :index
 
     rescue_from Pundit::NotAuthorizedError, with: :user_not_authorized
 
-    def user_not_authorized(exception)
-      policy_name = exception.policy.class.to_s.underscore
-      flash[:danger] = t "#{policy_name}.#{exception.query}", scope: 'pundit', default: :default
-      redirect_to(request.referer || root_path)
+    def user_not_authorized(_exception)
+      render_json_error :forbidden, :not_authorized
+    end
+
+    def render_json_error(status, error_code, extra = {})
+      status = Rack::Utils::SYMBOL_TO_STATUS_CODE[status] if status.is_a? Symbol
+
+      error = {
+        title: I18n.t("error_messages.#{error_code}.title"),
+        status:,
+        code: I18n.t("error_messages.#{error_code}.code")
+      }.merge(extra)
+
+      detail = I18n.t("error_messages.#{error_code}.detail", default: '')
+      error[:detail] = detail unless detail.empty?
+
+      render json: { errors: [error] }, status:
     end
 
     private

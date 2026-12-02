@@ -41,4 +41,13 @@ RSpec.describe ParkingSpotPolicy, type: :model do
       expect(described_class::Scope.new(regular_user, ParkingSpot).resolve).to be_empty
     end
   end
+
+  describe '#today? and #check_availability?' do
+    it 'permits any signed-in user' do
+      [admin, facilities_user, regular_user].each do |u|
+        expect(described_class.new(u, ParkingSpot).today?).to eql(true)
+        expect(described_class.new(u, ParkingSpot).check_availability?).to eql(true)
+      end
+    end
+  end
 end
