@@ -11,5 +11,6 @@ json.call(
   :last_name,
   :disabled,
   :role,
-  :preferred_language
+  :preferred_language,
+  :cashctrl_person_id
 )

@@ -36,7 +36,7 @@ module Api
 
       def disable
         @user = User.find(params[:user_id])
-        authorize @user, :manage?
+        authorize @user, :disable?
         @user.disabled = true
         @user.save!
       end
@@ -49,7 +49,9 @@ module Api
       end
 
       def index
-        @users = policy_scope(User).page(page_params[:page]).per(page_params[:page_size])
+        @users = policy_scope(User)
+        @users = @users.where(cashctrl_person_id: params[:cashctrl_person_id]) if params[:cashctrl_person_id].present?
+        @users = @users.page(page_params[:page]).per(page_params[:page_size])
       end
 
       def show
