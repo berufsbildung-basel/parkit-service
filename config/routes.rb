@@ -67,6 +67,8 @@ Rails.application.routes.draw do
       end
     end
 
+    resources :api_keys, only: %i[index new create destroy]
+
     resources :billing_periods, only: [:show] do
       member do
         post :reset

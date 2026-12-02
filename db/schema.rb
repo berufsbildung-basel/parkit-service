@@ -10,11 +10,30 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_09_03_075839) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_02_150000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
   enable_extension "plpgsql"
+
+  create_table "api_keys", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.uuid "created_by_id", null: false
+    t.string "name", null: false
+    t.string "kind", default: "service", null: false
+    t.string "token_digest", null: false
+    t.string "token_prefix", null: false
+    t.string "scopes", default: [], null: false, array: true
+    t.datetime "expires_at", null: false
+    t.datetime "revoked_at"
+    t.datetime "last_used_at"
+    t.inet "last_used_ip"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_by_id"], name: "index_api_keys_on_created_by_id"
+    t.index ["token_digest"], name: "index_api_keys_on_token_digest", unique: true
+    t.index ["user_id"], name: "index_api_keys_on_user_id"
+  end
 
   create_table "billing_periods", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.date "period_start", null: false
@@ -152,6 +171,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_09_03_075839) do
     t.index ["user_id"], name: "index_vehicles_on_user_id"
   end
 
+  add_foreign_key "api_keys", "users"
+  add_foreign_key "api_keys", "users", column: "created_by_id"
   add_foreign_key "billing_periods", "users", column: "executed_by_id"
   add_foreign_key "invoice_line_items", "invoices"
   add_foreign_key "invoice_line_items", "reservations"

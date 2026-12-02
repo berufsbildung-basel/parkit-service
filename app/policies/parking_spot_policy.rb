@@ -45,12 +45,13 @@ class ParkingSpotPolicy < ApplicationPolicy
     edit?
   end
 
-  # Any signed-in user; authentication happens before Pundit runs.
+  # Any signed-in user (authentication happens before Pundit runs), but not an
+  # API key: these list reservations with licence plates.
   def today?
-    true
+    session?
   end
 
   def check_availability?
-    true
+    session?
   end
 end

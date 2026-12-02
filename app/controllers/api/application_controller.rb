@@ -5,6 +5,7 @@ module Api
   class ApplicationController < ActionController::API
 
     include Pundit::Authorization
+    include ApiKeyAuthenticatable
 
     before_action :require_authentication
 
