@@ -1,11 +1,47 @@
 # frozen_string_literal: true
 
-# The base policy for all Pundit policies
+# The base policy for all Pundit policies.
+#
+# The actor is either a User (browser session) or an AuthContext (API request,
+# possibly authenticated with an API key). A key never inherits human rights:
+# its service user passes no role check, own-record access is session-only, and
+# whatever a key may do is granted by an explicit key_grants? clause.
 class ApplicationPolicy
-  attr_reader :user, :record
+  # Shared by policies and scopes
+  module Actor
+    attr_reader :user, :api_key
 
-  def initialize(user, record)
-    @user = user
+    private
+
+    def unpack_actor(actor)
+      if actor.is_a?(AuthContext)
+        @user = actor.user
+        @api_key = actor.api_key
+      else
+        @user = actor
+        @api_key = nil
+      end
+    end
+
+    def session?
+      api_key.nil?
+    end
+
+    def key_grants?(scope)
+      api_key.present? && api_key.grants?(scope)
+    end
+
+    def owner_of?(user_id)
+      session? && user.id == user_id
+    end
+  end
+
+  include Actor
+
+  attr_reader :record
+
+  def initialize(actor, record)
+    unpack_actor(actor)
     @record = record
   end
 
@@ -39,8 +75,10 @@ class ApplicationPolicy
 
   # The base scope policy
   class Scope
-    def initialize(user, scope)
-      @user = user
+    include Actor
+
+    def initialize(actor, scope)
+      unpack_actor(actor)
       @scope = scope
     end
 
@@ -50,6 +88,6 @@ class ApplicationPolicy
 
     private
 
-    attr_reader :user, :scope
+    attr_reader :scope
   end
 end

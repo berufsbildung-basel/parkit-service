@@ -8,13 +8,13 @@ class ReservationPolicy < ApplicationPolicy
       if user.can_manage_reservations?
         scope.all
       else
-        scope.where(user_id: user.id)
+        session? ? scope.where(user_id: user.id) : scope.none
       end
     end
   end
 
   def edit?
-    user.can_manage_reservations? || user.id == record.user_id
+    user.can_manage_reservations? || owner_of?(record.user_id)
   end
 
   def update?

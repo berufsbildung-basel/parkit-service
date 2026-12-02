@@ -5,7 +5,7 @@ class UserPolicy < ApplicationPolicy
   # Scoped collection access
   class Scope < Scope
     def resolve
-      if user.can_manage_reservations?
+      if user.can_manage_reservations? || key_grants?('users:read')
         scope.all
       else
         scope.none
@@ -16,7 +16,7 @@ class UserPolicy < ApplicationPolicy
   # Admin or the user themselves. Role, disabled and billing type are only
   # writable by admins: the controllers filter them out of non-admin params.
   def edit?
-    user.admin? or user.id == record.id
+    user.admin? or owner_of?(record.id)
   end
 
   def update?
@@ -33,7 +33,12 @@ class UserPolicy < ApplicationPolicy
   end
 
   def show?
-    user.can_manage_reservations? or user.id == record.id
+    user.can_manage_reservations? or owner_of?(record.id) or key_grants?('users:read')
+  end
+
+  # Admins, or an API key with users:disable, on plain user accounts only.
+  def disable?
+    user.admin? or (key_grants?('users:disable') and record.user?)
   end
 
   def create_topup_invoice?
@@ -41,6 +46,6 @@ class UserPolicy < ApplicationPolicy
   end
 
   def welcome?
-    true
+    session?
   end
 end
