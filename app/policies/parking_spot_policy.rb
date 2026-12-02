@@ -44,4 +44,13 @@ class ParkingSpotPolicy < ApplicationPolicy
   def unarchive?
     edit?
   end
+
+  # Any signed-in user; authentication happens before Pundit runs.
+  def today?
+    true
+  end
+
+  def check_availability?
+    true
+  end
 end

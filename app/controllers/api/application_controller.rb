@@ -6,7 +6,7 @@ module Api
 
     include Pundit::Authorization
 
-    before_action :require_authentication, except: %i[today check_availability]
+    before_action :require_authentication
 
     after_action :verify_authorized, except: :index
     after_action :verify_policy_scoped, only: :index

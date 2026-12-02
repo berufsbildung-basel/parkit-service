@@ -11,7 +11,7 @@ module Api
 
       # Returns available parking spots for a given date, user and vehicle
       def check_availability
-        skip_authorization
+        authorize ParkingSpot, :check_availability?
         check = AvailabilityCheckRequest.new(check_availability_params)
 
         return render_validation_errors(check) unless check.valid?
@@ -67,7 +67,7 @@ module Api
 
       # List parking spots and any reservations + vehicles on today's date
       def today
-        skip_authorization
+        authorize ParkingSpot, :today?
         @parking_spots = ParkingSpot.with_reservations_on_date(Date.today)
       end
 

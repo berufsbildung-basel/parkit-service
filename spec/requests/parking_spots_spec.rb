@@ -359,6 +359,14 @@ RSpec.describe 'Parking Spots', type: :request do
 
       expect(response).to render_template(:today)
     end
+
+    it 'works for a signed-in regular user' do
+      login(User.create!(username: 'regular', email: 'regular@example.com', first_name: 'R', last_name: 'U'))
+
+      get api_v1_parking_spots_today_url
+
+      expect(response).to have_http_status(200)
+    end
   end
 
   describe 'DELETE /parking_spots/{id}' do
