@@ -3,7 +3,7 @@
 # Vehicle controller
 class VehiclesController < AuthorizableController
   def create
-    @vehicle = Vehicle.create(vehicle_params)
+    @vehicle = Vehicle.new(vehicle_params)
     authorize @vehicle
 
     if @vehicle.save
@@ -59,8 +59,10 @@ class VehiclesController < AuthorizableController
   def update
     @vehicle = Vehicle.find(params[:id])
     authorize @vehicle
+    @vehicle.assign_attributes(vehicle_params)
+    authorize @vehicle # again, against the new owner
 
-    if @vehicle.update(vehicle_params)
+    if @vehicle.save
       respond_to do |format|
         flash[:success] = 'Vehicle was successfully updated.'
         format.html { redirect_to vehicle_path(@vehicle.id) }

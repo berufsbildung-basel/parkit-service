@@ -34,8 +34,10 @@ module Api
       def update
         @vehicle = Vehicle.find(params[:id])
         authorize @vehicle
+        @vehicle.assign_attributes(vehicle_params)
+        authorize @vehicle # again, against the new owner
 
-        @vehicle.update!(vehicle_params)
+        @vehicle.save!
 
         render @vehicle
       end

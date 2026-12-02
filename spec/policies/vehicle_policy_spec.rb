@@ -72,4 +72,18 @@ RSpec.describe VehiclePolicy, type: :model do
       expect(scope).not_to include(others_vehicle)
     end
   end
+
+  describe '#create?' do
+    it 'permits a regular user for a vehicle of their own' do
+      expect(described_class.new(regular_user, Vehicle.new(user: regular_user)).create?).to eql(true)
+    end
+
+    it 'forbids a regular user for another user\'s vehicle' do
+      expect(described_class.new(regular_user, Vehicle.new(user: other_user)).create?).to eql(false)
+    end
+
+    it 'permits facilities for another user\'s vehicle' do
+      expect(described_class.new(facilities_user, Vehicle.new(user: other_user)).create?).to eql(true)
+    end
+  end
 end
