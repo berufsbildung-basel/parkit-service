@@ -9,9 +9,10 @@ class User < ApplicationRecord
   has_many :reservations, dependent: :destroy
   has_many :vehicles, dependent: :destroy
   has_many :invoices, dependent: :destroy
+  has_many :api_keys, dependent: :restrict_with_error
   has_many :executed_billing_periods, class_name: 'BillingPeriod', foreign_key: :executed_by_id, dependent: :nullify
 
-  enum role: %i[user led_matrix admin facilities]
+  enum role: %i[user led_matrix admin facilities service]
   enum billing_type: { standard: 0, prepaid: 1, exempt: 2 }
 
   scope :billable, -> { where(billing_type: %i[standard prepaid]) }
