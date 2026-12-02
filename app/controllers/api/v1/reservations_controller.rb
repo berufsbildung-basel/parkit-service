@@ -29,8 +29,11 @@ module Api
       def cancel
         @reservation = Reservation.find(params[:reservation_id])
         authorize @reservation
-        # TODO: set cancelled_by to logged in user
-        @reservation.update(cancelled: true, cancelled_at: DateTime.now, cancelled_by: 'User')
+        unless @reservation.can_be_cancelled?(current_user)
+          return render_json_error :unprocessable_content, :reservation_cannot_be_cancelled
+        end
+
+        @reservation.assign_attributes(cancelled: true, cancelled_at: Time.current, cancelled_by: current_user.id)
         @reservation.save(validate: false)
       end
 
