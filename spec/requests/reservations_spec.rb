@@ -266,9 +266,9 @@ RSpec.describe 'Reservations Requests', type: :request do
       json = JSON.parse(response.body).deep_symbolize_keys
 
       expect(reservation.cancelled?).to eq(true)
-      expect(reservation.cancelled_by).to eq('User')
+      expect(reservation.cancelled_by).to eq(User.find_by(username: 'admin').id)
 
-      expect(json[:cancelled_by]).to eq('User')
+      expect(json[:cancelled_by]).to eq(reservation.cancelled_by)
       expect(Time.zone.parse(json[:cancelled_at])).to be_within(1.second).of(reservation.cancelled_at)
 
       expect(json[:id]).to eq(reservation.id)

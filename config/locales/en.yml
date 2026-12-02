@@ -125,6 +125,10 @@ en:
     authentication_required:
       code: 40111
       title: "Authentication required"
+    reservation_cannot_be_cancelled:
+      code: 40112
+      title: "Could not cancel reservation"
+      detail: "Only future reservations can be cancelled."
     not_authorized:
       code: 40312
       title: "Not authorized"

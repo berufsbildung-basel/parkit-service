@@ -13,6 +13,8 @@ module Api
       def check_availability
         authorize ParkingSpot, :check_availability?
         check = AvailabilityCheckRequest.new(check_availability_params)
+        # Only for own vehicles, else the answer leaks the owner's state.
+        authorize check.vehicle, :show? if check.vehicle
 
         return render_validation_errors(check) unless check.valid?
 
