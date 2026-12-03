@@ -151,6 +151,8 @@ RSpec.describe User, type: :model do
         postal_code
         city
         country_code
+        terms_version
+        terms_accepted_at
       ]
 
       username = Faker::Internet.username
