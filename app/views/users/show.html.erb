@@ -24,6 +24,7 @@
       <li>Email: <a href="mailto:<%= @user.email %>"><%= @user.email %></a></li>
       <li>Role: <%= @user.role %></li>
       <li>Billing Type: <%= @user.billing_type.capitalize %></li>
+      <li>Terms of Service: <%= terms_status(@user) %></li>
       <% if @user.prepaid? %>
         <li>CashCtrl Account: <%= @user.cashctrl_private_account_id || '-' %></li>
         <li>Account Balance: CHF <%= @prepaid_balance || 'N/A' %></li>

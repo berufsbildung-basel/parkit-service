@@ -52,7 +52,8 @@ RSpec.describe 'Terms of Service', type: :request do
       body = CGI.unescapeHTML(response.body)
       expect(body).to include("We've updated our Terms of Service")
       expect(body).to include('Accept', 'Decline')
-      expect(body).to include('payment terms', 'reminder fees', 'blocking')
+      expect(body).to include('invoicing and payment', 'unpaid invoices')
+      expect(body).not_to include('CHF')
     end
 
     it 'records acceptance and returns to the originally requested page' do

@@ -15,6 +15,23 @@ RSpec.describe 'UsersController (HTML)', type: :request do
 
   before { sign_in admin }
 
+  describe 'GET /users' do
+    it 'shows a Terms column with each user\'s acceptance' do
+      target_user.update!(terms_version: Terms::CURRENT_VERSION, terms_accepted_at: Time.zone.local(2026, 12, 3))
+      get users_path
+
+      expect(response.body).to include('>Terms<', 'Accepted 2026-12-03', 'Not accepted')
+    end
+  end
+
+  describe 'GET /users/:id (terms)' do
+    it 'shows whether the user accepted the Terms of Service' do
+      get user_path(target_user.id)
+
+      expect(response.body).to include('Terms of Service: Not accepted')
+    end
+  end
+
   describe 'GET /users/:id/edit' do
     it 'offers facilities as a role option' do
       get edit_user_path(target_user.id)
