@@ -132,6 +132,10 @@ en:
     not_authorized:
       code: 40312
       title: "Not authorized"
+    terms_not_accepted:
+      code: 40313
+      title: "Terms of Service not accepted"
+      detail: "Accept the current Terms of Service in the parkit web app (code: terms_not_accepted)."
   activerecord:
     errors:
       models:
