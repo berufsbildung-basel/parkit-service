@@ -12,11 +12,14 @@ RSpec.describe 'Terms of Service', type: :request do
       get terms_path
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include('parkit Terms of Service')
+      expect(response.body).to include('PARKIT Terms of Service')
       expect(response.body).to include(Terms::CURRENT_VERSION)
       expect(response.body).to include('Verein Friends of Adobe Basel')
       expect(response.body).to include('CHF 5', 'CHF 10', 'CHF 15', 'CHF 30')
-      expect(response.body).to include('Parking Policy')
+      expect(response.body).to include('first-come-first-served', '14 days', 'Bicycle parking', 'Fines',
+                                       'CHF 20', 'If you reserve and do not show up, you pay')
+      expect(response.body).not_to include('sharepoint', 'Parking Policy')
+      expect(response.body).not_to match(/\bparkit\b(?!-support)/)
     end
   end
 
@@ -27,12 +30,12 @@ RSpec.describe 'Terms of Service', type: :request do
       expect(response.body).to include(%(href="#{terms_path}"))
     end
 
-    it 'is linked from the navigation next to the Parking Policy link' do
+    it 'is linked from the navigation, which no longer links the Parking Policy' do
       sign_in user
       get dashboard_path
 
       expect(response.body).to include(%(href="#{terms_path}"))
-      expect(response.body).to include('Parking Policy')
+      expect(response.body).not_to include('New-Office-Parking-Policy')
     end
   end
 
@@ -52,7 +55,7 @@ RSpec.describe 'Terms of Service', type: :request do
       body = CGI.unescapeHTML(response.body)
       expect(body).to include("We've updated our Terms of Service")
       expect(body).to include('Accept', 'Decline')
-      expect(body).to include('rules for using parkit', 'parking rules', 'account access')
+      expect(body).to include('rules for using PARKIT', 'parking rules', 'account access')
       expect(body).not_to include('unpaid invoices')
       expect(body).not_to include('CHF')
     end
@@ -89,7 +92,7 @@ RSpec.describe 'Terms of Service', type: :request do
       post decline_terms_path
 
       expect(response).to redirect_to(new_user_session_path)
-      expect(flash[:notice]).to eq('You need to accept the Terms of Service to use parkit.')
+      expect(flash[:notice]).to eq('You need to accept the Terms of Service to use PARKIT.')
       expect(user.reload.terms_version).to be_nil
       get dashboard_path
       expect(response).to redirect_to(new_user_session_path)
