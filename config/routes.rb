@@ -14,6 +14,7 @@ Rails.application.routes.draw do
   resource :profile, only: [:show, :edit, :update], controller: 'profile'
 
   get '/dashboard', controller: 'dashboard', action: 'welcome'
+  get '/terms', to: 'terms#show', as: :terms
   get '/billing', controller: 'billing', action: 'index'
 
   resources :users do
