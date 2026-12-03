@@ -16,6 +16,7 @@ require 'rspec/rails'
 
 require 'support/database_cleaner'
 require 'support/spec_test_helper'
+require 'support/terms_helper'
 require 'webmock/rspec'
 WebMock.disable_net_connect!(allow_localhost: true)
 

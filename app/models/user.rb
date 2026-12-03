@@ -18,6 +18,17 @@ class User < ApplicationRecord
   def active_for_authentication?
     super && !service?
   end
+
+  # Explicit acceptance of the current Terms of Service. Service users act
+  # only through API keys and cannot accept interactively, so they are exempt.
+  def terms_accepted?
+    service? || terms_version == Terms::CURRENT_VERSION
+  end
+
+  def accept_terms!
+    update!(terms_version: Terms::CURRENT_VERSION, terms_accepted_at: Time.current)
+  end
+
   enum billing_type: { standard: 0, prepaid: 1, exempt: 2 }
 
   scope :billable, -> { where(billing_type: %i[standard prepaid]) }

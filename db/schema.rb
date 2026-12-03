@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_02_150000) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_03_090000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -150,6 +150,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_02_150000) do
     t.string "postal_code"
     t.string "city"
     t.string "country_code", default: "CH"
+    t.string "terms_version"
+    t.datetime "terms_accepted_at"
     t.index ["billing_type"], name: "index_users_on_billing_type"
     t.index ["cashctrl_person_id"], name: "index_users_on_cashctrl_person_id"
     t.index ["email"], name: "index_users_on_email", unique: true
