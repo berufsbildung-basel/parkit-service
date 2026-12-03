@@ -18,7 +18,7 @@ class TermsController < ApplicationController
 
   def decline
     sign_out current_user
-    flash[:notice] = 'You need to accept the Terms of Service to use parkit.'
+    flash[:notice] = 'You need to accept the Terms of Service to use PARKIT.'
     redirect_to new_user_session_path
   end
 
