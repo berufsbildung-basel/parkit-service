@@ -52,7 +52,8 @@ RSpec.describe 'Terms of Service', type: :request do
       body = CGI.unescapeHTML(response.body)
       expect(body).to include("We've updated our Terms of Service")
       expect(body).to include('Accept', 'Decline')
-      expect(body).to include('invoicing and payment', 'unpaid invoices')
+      expect(body).to include('rules for using parkit', 'parking rules', 'account access')
+      expect(body).not_to include('unpaid invoices')
       expect(body).not_to include('CHF')
     end
 
