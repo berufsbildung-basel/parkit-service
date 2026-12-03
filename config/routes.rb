@@ -15,6 +15,9 @@ Rails.application.routes.draw do
 
   get '/dashboard', controller: 'dashboard', action: 'welcome'
   get '/terms', to: 'terms#show', as: :terms
+  get '/terms/accept', to: 'terms#interstitial', as: :accept_terms
+  post '/terms/accept', to: 'terms#accept'
+  post '/terms/decline', to: 'terms#decline', as: :decline_terms
   get '/billing', controller: 'billing', action: 'index'
 
   resources :users do
