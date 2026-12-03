@@ -8,6 +8,7 @@ module Api
     include ApiKeyAuthenticatable
 
     before_action :require_authentication
+    before_action :require_current_terms
 
     after_action :verify_authorized, except: :index
     after_action :verify_policy_scoped, only: :index
@@ -43,6 +44,15 @@ module Api
 
       skip_authorization
       render_json_error :unauthorized, :authentication_required
+    end
+
+    # Users (session or key) must have accepted the current Terms of Service.
+    # Service users are exempt via User#terms_accepted?.
+    def require_current_terms
+      return if current_user.terms_accepted?
+
+      skip_authorization
+      render_json_error :forbidden, :terms_not_accepted
     end
   end
 end

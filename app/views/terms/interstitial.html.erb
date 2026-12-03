@@ -1,0 +1,29 @@
+<%
+  content_for :title, "Terms of Service"
+%>
+
+<section class="spectrum-CSSComponent-description">
+  <div class="spectrum-Body spectrum-Body--sizeL">
+    <h2>We've updated our Terms of Service</h2>
+    <p>To keep using parkit you need to accept the current terms (version <%= Terms::CURRENT_VERSION %>). In short, they state:</p>
+    <ul>
+      <li>payment terms: invoices are payable within 30 days, by QR-bill bank transfer only</li>
+      <li>reminder fees: CHF 5, 10 and 15 for the 1st, 2nd and 3rd reminder, at most CHF 30 per invoice</li>
+      <li>blocking: access is disabled if an invoice is unpaid 90 days after the due date</li>
+    </ul>
+    <p><%= link_to "Read the full Terms of Service", terms_path, target: "_blank", rel: "noopener" %></p>
+
+    <div class="actions">
+      <%= button_to "Accept",
+                    accept_terms_path,
+                    method: :post,
+                    data: { turbo: false },
+                    class: 'spectrum-Button spectrum-Button--fill spectrum-Button--accent spectrum-Button--sizeL' %>
+      <%= button_to "Decline",
+                    decline_terms_path,
+                    method: :post,
+                    data: { turbo: false },
+                    class: 'spectrum-Button spectrum-Button--outline spectrum-Button--secondary spectrum-Button--sizeL' %>
+    </div>
+  </div>
+</section>
